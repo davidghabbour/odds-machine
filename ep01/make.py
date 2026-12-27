@@ -1,13 +1,8 @@
 """Episode 1: the 100 prisoners riddle. Usage: python make.py ASSET_DIR [still seconds...]
-ASSET_DIR holds kokoro.onnx, voices.bin, font.ttf."""
-import sys, math, random, subprocess, os, json
-from functools import lru_cache
-from multiprocessing import Pool
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-A = sys.argv[1]; OUT = 'out'; os.makedirs(OUT, exist_ok=True)
-FPS, W, H, K = 30, 1920, 1080, 2          # drawn at 2x, then downscaled for smooth edges
-BG, INK, RED, TEAL, GOLD, SOFT = '#F3EBDD', '#1D2A35', '#D1432A', '#1F7A74', '#D99A1C', '#D8CDB9'
+ASSET_DIR: see the README."""
+import sys, math, random; sys.path.insert(0, '..')
+from studio import *
+RED, TEAL, GOLD, SOFT = '#D1432A', '#1F7A74', '#D99A1C', '#D8CDB9'
 COL = [TEAL, GOLD, RED, '#5B4B8A', '#4C7FB0', '#8A5A3B', '#6B7F3A', '#A34A78']
 LINES = [
  "One hundred prisoners are offered a way out. And the odds look impossible.",
@@ -55,45 +50,9 @@ assert abs(RATE[-1] - exact(100)) < .015 and RAND.max() < 100 and abs(exact(100)
 assert not ((LOOP >= 50) & (LOOP < 100)).any()          # "everyone, or fewer than half"
 assert exact(1000) > 1 - math.log(2) > .306 and f'{.5**100:.33f}'.startswith('0.' + '0' * 30 + '7')
 
-# ---------- sound ----------
-def audio():
-    import soundfile as sf
-    from kokoro_onnx import Kokoro
-    k = Kokoro(f'{A}/kokoro.onnx', f'{A}/voices.bin'); parts, starts, t = [], [], .5
-    for s in LINES:
-        a, sr = k.create(s, voice='am_michael', speed=.97, lang='en-us')
-        starts.append(t); parts.append((t, a)); t += len(a) / sr + .55
-    dur = t + 2.5; mix = np.zeros(int(dur * sr) + sr)
-    chords = [(110, 164.8, 220, 261.6), (87.3, 174.6, 220, 261.6), (130.8, 196, 261.6, 329.6), (98, 146.8, 196, 246.9)]
-    n = int(8 * sr); x = np.arange(n + 2 * sr) / sr
-    env = np.clip(x / 2, 0, 1) * np.clip((10 - x) / 2, 0, 1)
-    for i in range(int(dur // 8) + 1):
-        pad = sum(np.sin(2 * np.pi * f * x) + .3 * np.sin(2 * np.pi * f * 2.003 * x) for f in chords[i % 4]) * env * .011
-        for j in range(16):                              # soft plucks, twice a second
-            m = int(j * .5 * sr); y = x[:sr]; f = chords[i % 4][(j * 3) % 4] * 2
-            pad[m:m + sr] += np.sin(2 * np.pi * f * y) * np.exp(-6 * y) * np.clip(y / .005, 0, 1) * .022
-        a = i * n; e = min(len(mix), a + len(pad)); mix[a:e] += pad[:max(0, e - a)]
-    for t0, a in parts: i = int(t0 * sr); mix[i:i + len(a)] += a
-    mix = mix[:int(dur * sr)]; f = int(2 * sr); mix[-f:] *= np.linspace(1, 0, f)
-    sf.write(f'{OUT}/raw.wav', mix * .8 / abs(mix).max(), sr)
-    json.dump({'starts': starts, 'ends': [t0 + len(a) / sr for t0, a in parts], 'dur': dur}, open(f'{OUT}/time.json', 'w'))
-    ts = lambda s: f'{int(s//3600):02}:{int(s%3600//60):02}:{int(s%60):02},{int(s%1*1000):03}'
-    open(f'{OUT}/captions.srt', 'w').write('\n'.join(f'{i+1}\n{ts(t0)} --> {ts(t0+len(a)/sr)}\n{s}\n' for i, (s, (t0, a)) in enumerate(zip(LINES, parts))))
-if not os.path.exists(f'{OUT}/time.json'): audio()
-TM = json.load(open(f'{OUT}/time.json')); ST = TM['starts'] + [TM['dur']]
+ST = narrate(LINES)
 
 # ---------- drawing ----------
-@lru_cache(None)
-def font(s, w=600):
-    f = ImageFont.truetype(f'{A}/font.ttf', int(s * K)); f.set_variation_by_axes([w]); return f
-ease = lambda x: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, x)))
-def mix(a, b, p):
-    h = lambda c: [int(c[i:i+2], 16) for i in (1, 3, 5)]
-    return '#%02x%02x%02x' % tuple(round(x + (y - x) * min(1, max(0, p))) for x, y in zip(h(a), h(b)))
-def text(d, x, y, s, size=54, c=INK, w=600, a='la', p=1):
-    if p > 0: d.multiline_text((x * K, (y + 14 * (1 - ease(p))) * K), s, font=font(size, w), fill=mix(BG, c, p), anchor=a if '\n' not in s else a[0] + 'a', spacing=size * .25 * K)
-def line(d, pts, c, w=5): d.line([(x * K, y * K) for x, y in pts], fill=c, width=int(w * K), joint='curve')
-def dot(d, x, y, r, c): d.ellipse([(x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K], fill=c)
 def box(d, x, y, s, label, inside=None, c=INK, open_=0):
     """Closed: dark with its own number. Opened: light, showing the number inside."""
     if s < 2: return
@@ -127,7 +86,7 @@ def rings(d, cs, pos, cen, s, morph=1, only=None, colour=None):
 RX = 1090
 ORDER = [b for b in random.Random(5).sample(range(100), 100) if WIN[b] != ME][:50]
 def frame(t):
-    im = Image.new('RGB', (W * K, H * K), BG); d = ImageDraw.Draw(im)
+    im, d = canvas()
     n = max(0, sum(t >= s for s in ST[:-1]) - 1); lt = t - ST[n]; L = ST[n + 1] - ST[n]; p = min(1, max(0, lt / L))
     IN = lambda at, dur=.4: min(1, max(0, (p - at) * L / dur))      # fade in at a fraction of the line
     G = lambda f=lambda i: 0, c=lambda i: INK, s=lambda i: 76: [box(d, *grid(i), s(i), i, WIN[i], c(i), f(i)) for i in range(100)]
@@ -213,14 +172,5 @@ def frame(t):
     else:
         cc = {b: COL[i] for i, c in enumerate(CW) for b in c}; G(c=lambda i: mix(INK, cc[i], IN(.45, 1)))
         text(d, RX, 330, 'Same boxes.\nSame rules.', 84, w=700, p=IN(.03)); text(d, RX, 590, 'A different path.', 64, RED, 700, p=IN(.5)); text(d, RX, 760, 'What should we simulate next?', 40, p=IN(.75))
-    return im.resize((W, H), Image.LANCZOS)
-def raw(i): return frame(i / FPS).tobytes()
-if __name__ == '__main__':
-    if len(sys.argv) > 2:
-        for n in map(float, sys.argv[2:]): frame(ST[int(n)] + (n % 1) * (ST[int(n) + 1] - ST[int(n)])).save(f'{OUT}/still-{n:05.2f}.png')   # 7.95 = line 7, 95% through
-        sys.exit()
-    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{OUT}/raw.wav',
-        '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '48000', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', '100-prisoners.mp4'], stdin=subprocess.PIPE)
-    with Pool() as pool:
-        for b in pool.imap(raw, range(int(TM['dur'] * FPS)), 8): ff.stdin.write(b)
-    ff.stdin.close(); sys.exit(ff.wait())
+    return shrink(im)
+if __name__ == '__main__': main(frame, ST, '100-prisoners.mp4')

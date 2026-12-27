@@ -1,0 +1,63 @@
+1
+00:00:00,500 --> 00:00:05,513
+It's eight o'clock. Dinner was at eight. And somebody, as always, isn't here.
+
+2
+00:00:06,063 --> 00:00:13,871
+It feels like you have that one friend who's always late. But what if you don't? What if nobody in the group is the problem?
+
+3
+00:00:14,421 --> 00:00:24,576
+Let's build a very reasonable friend. Four times out of five, they're on time. One time in five, something happens, and they're about fifteen minutes late.
+
+4
+00:00:25,126 --> 00:00:30,864
+Plan dinner with one friend like that, and they're on time eighty percent of the time. Easy.
+
+5
+00:00:31,414 --> 00:00:42,273
+Now add a second friend. Both have to be on time, and that's only sixty four percent. With four friends, it's forty one. And with eight, it's down to seventeen.
+
+6
+00:00:42,823 --> 00:00:51,954
+Nobody got worse. The group just got bigger. Because dinner doesn't start when your average friend arrives. It starts when the last one does.
+
+7
+00:00:52,504 --> 00:00:58,797
+So let's run it. Ten thousand dinners. Eight friends, all exactly as reliable as each other.
+
+8
+00:00:59,347 --> 00:01:08,008
+Five times out of six, the table ends up waiting for somebody. On average, an eight o'clock dinner starts at eight seventeen.
+
+9
+00:01:08,558 --> 00:01:20,611
+So who are they waiting for? Here's who arrived last, across all ten thousand dinners. It's everyone, almost equally. There is no late friend. It's just somebody's turn.
+
+10
+00:01:21,162 --> 00:01:30,954
+Fine. Get better friends. Make every one of them on time ninety five percent of the time. That's impressive. And one dinner in three still starts late.
+
+11
+00:01:31,504 --> 00:01:43,749
+What about the classic trick: telling everyone to come fifteen minutes early? Fewer dinners start late. But now your punctual friends sit there even longer. Twenty three minutes, on average.
+
+12
+00:01:44,299 --> 00:01:49,909
+There's a better fix, and it's free. Don't wait for all eight. Order when six of you are there.
+
+13
+00:01:50,460 --> 00:02:01,638
+Same eight friends. Same bad luck. But now, dinner starts on time eighty percent of the time. And the average delay drops from seventeen minutes, to about one.
+
+14
+00:02:02,188 --> 00:02:08,375
+Because waiting for everyone means waiting for the worst luck in the room. Waiting for most people doesn't.
+
+15
+00:02:08,925 --> 00:02:19,997
+And it's not only dinner. It's group projects, family trips, and meetings. Anything that needs every single person, moves at the speed of whoever got unlucky today.
+
+16
+00:02:20,547 --> 00:02:25,944
+So next time you're the one running late, relax. Statistically, it was just your turn.

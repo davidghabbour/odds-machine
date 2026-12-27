@@ -1,0 +1,8 @@
+{
+  "title": "Why Your Friend Group Is Always Late (It's Nobody's Fault)",
+  "description": "Eight friends, each on time 80% of the time. So why does dinner start late five times out of six? We simulated 10,000 dinners to find out, and found a simple rule that nearly fixes it.\n\nThe model: each friend is on time 80% of the time, and otherwise late by a random delay averaging 15 minutes. Friends run late independently of each other. Real friends may vary.\n\nThe simulation and visuals are original and made with code. The narration is an AI voice.",
+  "tags": ["always late", "probability", "simulation", "friends", "maths", "why people are late", "everyday math"],
+  "category_id": "27",
+  "made_for_kids": false,
+  "privacy_status": "private"
+}
