@@ -1,0 +1,67 @@
+1
+00:00:00,500 --> 00:00:05,321
+One hundred prisoners are offered a way out. And the odds look impossible.
+
+2
+00:00:05,871 --> 00:00:12,783
+In a room sit one hundred closed boxes. Each box hides one prisoner's number, in random order.
+
+3
+00:00:13,333 --> 00:00:24,490
+One at a time, each prisoner walks in and may open fifty boxes, looking for their own number. Then every box is closed again. No messages. No signals.
+
+4
+00:00:25,040 --> 00:00:31,696
+If all one hundred find their number, everyone goes free. If even one of them misses, nobody leaves.
+
+5
+00:00:32,246 --> 00:00:43,660
+Open boxes at random, and each prisoner has a one in two chance. For all one hundred to succeed, that's one half, multiplied by itself one hundred times.
+
+6
+00:00:44,210 --> 00:00:51,335
+That's a decimal point, followed by thirty zeros, before the first real digit. It's never going to happen.
+
+7
+00:00:51,885 --> 00:00:58,349
+But there is a strategy that wins almost one time in three. Not for one prisoner. For all of them.
+
+8
+00:00:58,899 --> 00:01:10,120
+Here it is. Go to the box with your own number on it, and open it. Whatever number is inside, go to that box next. Keep following the trail, until you find yourself.
+
+9
+00:01:10,670 --> 00:01:21,380
+Why does that work? Because the boxes are secretly arranged in loops. Every box points to another box, and every trail eventually comes back to where it started.
+
+10
+00:01:21,930 --> 00:01:31,338
+And the box that sends you back to the start is the one holding your number. So you are always on the right loop. The only question is how long it is.
+
+11
+00:01:31,888 --> 00:01:41,701
+If every loop is fifty boxes or shorter, everyone wins. But if one loop is longer than fifty, everyone on that loop runs out of tries.
+
+12
+00:01:42,251 --> 00:01:51,445
+So these are no longer one hundred separate coin flips. The prisoners' fates are tied together. They mostly win together, or lose together.
+
+13
+00:01:51,996 --> 00:01:58,054
+Don't take my word for it. Let's run it. Ten thousand prisons, each one shuffled at random.
+
+14
+00:01:58,604 --> 00:02:05,239
+The win rate wobbles, then settles, right around thirty one percent. Exactly what the maths predicts.
+
+15
+00:02:05,789 --> 00:02:18,439
+Here's how many prisoners succeed in each run. Guessing at random, it piles up around fifty, and never gets close to one hundred. Following the loops, it's either everyone, or fewer than half.
+
+16
+00:02:18,990 --> 00:02:29,208
+And here's the strangest part. With a thousand prisoners, or even a million, the odds barely move. They never fall below thirty point six percent.
+
+17
+00:02:29,758 --> 00:02:36,457
+Same boxes. Same rules. No communication. The only thing that changed, was the path they took.

@@ -1,0 +1,8 @@
+{
+  "title": "The 100 Prisoners Riddle: A 0% Chance That Becomes 31%",
+  "description": "100 prisoners, 100 boxes, 50 tries each. Guessing at random, they essentially never all succeed. One simple strategy wins about 31% of the time. We simulate 10,000 prisons to check it.\n\nThe simulation and visuals are original and made with code. The narration is an AI voice.\n\nThe riddle comes from a 2003 paper by Anna Gál and Peter Bro Miltersen.",
+  "tags": ["100 prisoners problem", "probability", "math riddle", "simulation", "maths", "puzzle"],
+  "category_id": "27",
+  "made_for_kids": false,
+  "privacy_status": "private"
+}
