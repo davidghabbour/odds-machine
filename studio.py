@@ -10,14 +10,14 @@ FPS, W, H, K = 30, 1920, 1080, 2          # drawn at 2x, then downscaled for smo
 BG, INK = '#F3EBDD', '#1D2A35'
 CHORDS = [(110, 164.8, 220, 261.6), (87.3, 174.6, 220, 261.6), (130.8, 196, 261.6, 329.6), (98, 146.8, 196, 246.9)]
 
-def narrate(lines, chords=CHORDS):
+def narrate(lines, chords=CHORDS, voice='am_michael'):
     """Speak the lines over quiet music (once), write captions, return each line's start plus the end time."""
     if not os.path.exists(f'{OUT}/time.json'):
         import soundfile as sf
         from kokoro_onnx import Kokoro
         k = Kokoro(f'{A}/kokoro.onnx', f'{A}/voices.bin'); parts, starts, t = [], [], .5
         for s in lines:
-            a, sr = k.create(s, voice='am_michael', speed=.97, lang='en-us')
+            a, sr = k.create(s, voice=voice, speed=.97, lang='en-us')
             starts.append(t); parts.append((t, a)); t += len(a) / sr + .55
         dur = t + 2.5; mix = np.zeros(int(dur * sr) + sr)
         n = int(8 * sr); x = np.arange(n + 2 * sr) / sr
