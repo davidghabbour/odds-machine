@@ -1,20 +1,22 @@
 """Channel picture and banner. Usage: python art.py FONT.ttf"""
-import sys, math
+import sys
 from PIL import Image, ImageDraw, ImageFont
-BG, INK, RED, TEAL, GOLD = '#F3EBDD', '#1D2A35', '#D1432A', '#1F7A74', '#D99A1C'
-def ring(d, cx, cy, r, s, n=8):
-    """A loop of boxes with one opened: the riddle from episode 1."""
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=GOLD, width=int(s * .14))
-    for i in range(n):
-        a = 2 * math.pi * i / n - math.pi / 2; x, y = cx + r * math.cos(a), cy + r * math.sin(a)
-        d.rounded_rectangle([x - s/2, y - s/2, x + s/2, y + s/2], s * .18, fill=RED if i == 0 else BG)
+BG, GREY, RED, INK = '#0D1015', '#4A5362', '#FF3B30', '#E9EDF2'
 def font(size, w):
     f = ImageFont.truetype(sys.argv[1], size); f.set_variation_by_axes([w]); return f
-im = Image.new('RGB', (1600, 1600), INK); d = ImageDraw.Draw(im)
-ring(d, 800, 800, 440, 210); d.text((800, 800), '%', font=font(420, 700), fill=BG, anchor='mm')
-im.resize((800, 800), Image.LANCZOS).save('profile.png')
-im = Image.new('RGB', (5120, 2880), INK); d = ImageDraw.Draw(im)   # text stays in the middle 1546x423, which phones show
-ring(d, 1400, 1440, 260, 124)
-d.text((1860, 1370), 'Ten Thousand Tries', font=font(200, 700), fill=BG, anchor='lm')
-d.text((1866, 1560), 'Impossible puzzles, simulated.', font=font(104, 500), fill=GOLD, anchor='lm')
+def dot(d, x, y, r, c): d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+def crowd(d, x0, y0, nx, ny, gap, r, hot):
+    """A grid of grey dots with one red one."""
+    for i in range(nx):
+        for j in range(ny):
+            x, y = x0 + i * gap, y0 + j * gap
+            if (i, j) != hot: dot(d, x, y, r, GREY)
+            else: dot(d, x, y, r * 2.1, '#4A1618'); dot(d, x, y, r * 1.45, RED)
+im = Image.new('RGB', (1600, 1600), BG); d = ImageDraw.Draw(im)
+crowd(d, 400, 400, 5, 5, 200, 52, (3, 1)); im.resize((800, 800), Image.LANCZOS).save('profile.png')
+im = Image.new('RGB', (5120, 2880), BG); d = ImageDraw.Draw(im)
+crowd(d, 80, 80, 32, 18, 160, 20, (21, 8))
+d.rectangle([960, 1120, 3360, 1760], fill=BG)            # text stays in the middle 1546x423, which phones show
+d.text((1130, 1370), 'One Red Dot', font=font(320, 700), fill=INK, anchor='lm')
+d.text((1140, 1620), 'One person. One secret. One whole town.', font=font(104, 500), fill=RED, anchor='lm')
 im.resize((2560, 1440), Image.LANCZOS).save('banner.png')
