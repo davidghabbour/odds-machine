@@ -1,5 +1,5 @@
 # odds-machine
-Probability puzzles, checked by simulation. One folder per episode.
+Films made from simulations. One folder per episode; `printer` is the first one for the One Red Dot channel.
 
 To rebuild an episode you need Python with `numpy pillow soundfile kokoro-onnx`, ffmpeg, and a folder ASSETS holding:
 

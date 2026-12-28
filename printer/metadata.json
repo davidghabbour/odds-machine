@@ -1,0 +1,8 @@
+{
+  "title": "I Gave One Man a Machine That Prints Money. 100 Days Later…",
+  "description": "A town of 1,000 people. One baker finds a machine that prints perfect money, with one mistake: every bill has the same serial number. You know. He doesn't.\n\nWhat is real here: every dot, price, date and purse comes from a computer simulation. The people are fictional.\n\nThe rules I chose: everyone starts with $500 in cash, spends about 4% of it a day at one of three nearby shops, and is paid from their shop's takings. The baker prints 7% more each day. News travels between co-workers and neighbours. When people find out, half burn their fake bills and half try to spend them. Anyone who found a fake spends half as much real money for 30 days. Different rules would give a different town.\n\nI picked this run out of many because its story was a good one. Across 1,000 runs, the baker was caught in 913.\n\nThe visuals and simulation are original and made with code. The narration is an AI voice.\n\nCode: https://github.com/davidghabbour/odds-machine",
+  "tags": ["simulation", "i simulated", "100 days", "counterfeit money", "money printer", "inflation", "town simulation", "economics", "what if"],
+  "category_id": "27",
+  "made_for_kids": false,
+  "privacy_status": "private"
+}

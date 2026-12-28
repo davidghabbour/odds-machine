@@ -11,14 +11,15 @@ BG, INK = '#F3EBDD', '#1D2A35'
 CHORDS = [(110, 164.8, 220, 261.6), (87.3, 174.6, 220, 261.6), (130.8, 196, 261.6, 329.6), (98, 146.8, 196, 246.9)]
 
 def narrate(lines, chords=CHORDS, voice='am_michael'):
-    """Speak the lines over quiet music (once), write captions, return each line's start plus the end time."""
+    """Speak the lines over quiet music (once), write captions, return each line's start plus the end time.
+    Each "|" at the end of a line adds a second of silence after it."""
     if not os.path.exists(f'{OUT}/time.json'):
         import soundfile as sf
         from kokoro_onnx import Kokoro
         k = Kokoro(f'{A}/kokoro.onnx', f'{A}/voices.bin'); parts, starts, t = [], [], .5
         for s in lines:
-            a, sr = k.create(s, voice=voice, speed=.97, lang='en-us')
-            starts.append(t); parts.append((t, a)); t += len(a) / sr + .55
+            a, sr = k.create(s.rstrip('|'), voice=voice, speed=.97, lang='en-us')
+            starts.append(t); parts.append((t, a)); t += len(a) / sr + .55 + s.count('|')
         dur = t + 2.5; mix = np.zeros(int(dur * sr) + sr)
         n = int(8 * sr); x = np.arange(n + 2 * sr) / sr
         env = np.clip(x / 2, 0, 1) * np.clip((10 - x) / 2, 0, 1)
@@ -33,7 +34,7 @@ def narrate(lines, chords=CHORDS, voice='am_michael'):
         mix = mix[:int(dur * sr)]; f = int(2 * sr); mix[-f:] *= np.linspace(1, 0, f)
         sf.write(f'{OUT}/raw.wav', mix * .8 / abs(mix).max(), sr)
         ts = lambda s: f'{int(s//3600):02}:{int(s%3600//60):02}:{int(s%60):02},{int(s%1*1000):03}'
-        open('captions.srt', 'w').write('\n'.join(f'{i+1}\n{ts(t0)} --> {ts(t0+len(a)/sr)}\n{s}\n' for i, (s, (t0, a)) in enumerate(zip(lines, parts))))
+        open('captions.srt', 'w').write('\n'.join(f'{i+1}\n{ts(t0)} --> {ts(t0+len(a)/sr)}\n{s.rstrip("|")}\n' for i, (s, (t0, a)) in enumerate(zip(lines, parts))))
         json.dump({'starts': starts, 'dur': dur}, open(f'{OUT}/time.json', 'w'))
     tm = json.load(open(f'{OUT}/time.json')); return tm['starts'] + [tm['dur']]
 
