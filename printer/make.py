@@ -55,10 +55,13 @@ def num(n):
 Num = lambda n: num(n).capitalize()
 
 # ---------- overlays: each takes (d, p = share of the line, lt = seconds into it) ----------
+OVER = set()                                     # overlays drawn on top of the map; all others fill the screen
 def dark(d): rect(d, 0, 0, W, H, '#0D1015')
 def tag(d, y, s, size=110, c=GOLD, p=1):
     w = d.textlength(s, font=font(size, 700)) / K / 2 + 50; rect(d, 960 - w, y - size * .75, 960 + w, y + size * .75, '#0D1015', 16); text(d, 960, y, s, size, c, 700, 'mm', p)
-def say(s, y=930, c=INK, size=64, at=.2): return lambda d, p, lt: tag(d, y, s, size, c, min(1, (lt - at) / .3)) if lt > at else None
+def say(s, y=930, c=INK, size=64, at=.2):
+    def f(d, p, lt): lt > at and tag(d, y, s, size, c, min(1, (lt - at) / .3))
+    OVER.add(f); return f
 def one_bill(d, p, lt): dark(d); bill(d, 960, 520, 520 + 60 * ease(p), mix('#4C7355', RED, (p - .6) / .1)); [bill(d, 960 + k * 46, 520 + k * 62, 580) for k in range(1, 4) if p > .72]
 def stack(d, p, lt): dark(d); [bill(d, 960 + k * 46, 520 + k * 62, 580) for k in range(4)]
 def price(d, p, lt): lt > 1.2 and tag(d, 780, f'$10  →  ${int(LOCAL.max())}', 130, GOLD, min(1, (lt - 1.2) / .4))
@@ -70,11 +73,11 @@ def spot(x, i, n):
     m = 1.3 if n < 100 else 1; return x + (i % 12 - (min(n, 12) - 1) / 2) * 54 * m, 330 + i // 12 * 32 * m, 23 * m
 def heap(d, x, name, n, p, c=RED):
     """A person's fake bills, counted out one by one."""
-    text(d, x, 170, name, 72, w=700, a='ma'); k = int(round(n * min(1, p)))
+    text(d, x, 170, name, 72, w=700, a='ma'); k = int(round(n * min(1, max(0, p))))
     for i in range(k): mini(d, *spot(x, i, n), c)
     text(d, x, 860, f'{k}', 120, c, 700, 'ma'); text(d, x, 1000, 'fake bills', 36, DIM, a='ma')
 def heaps(*who):
-    def f(d, p, lt): dark(d); [heap(d, 960 + (i - (len(who) - 1) / 2) * 860, w, n, (lt - .3) / 2, c) for i, (w, n, c) in enumerate(who)]
+    def f(d, p, lt): dark(d); [heap(d, 960 + (i - (len(who) - 1) / 2) * 860, w, n, (lt - .3) / 3.5, c) for i, (w, n, c) in enumerate(who)]
     return f
 def fire(name, n, c='#6B7482', at=.35):
     """The same pile, turning to ash."""
@@ -120,16 +123,16 @@ def versus(d, p, lt):
     dark(d); [(text(d, x, 300, a, 60, DIM, a='ma'), text(d, x, 420, b, 170, c, 700, 'ma'), text(d, x, 640, 'a basket on day 100', 44, DIM, a='ma')) for x, a, b, c in ((520, 'Rosa tells', f'${AVG[-1]:.2f}', INK), (1400, 'Rosa stays quiet', f'${SAVG[-1]:.2f}', RED))]
 def flag(big, small, c=INK):
     return lambda d, p, lt: (dark(d), text(d, 960, 450, big, 170, c, 700, 'mm', lt / .4), text(d, 960, 620, small, 54, DIM, 500, 'mm', (lt - .5) / .4))
-def runs(d, p, lt):
+def runs(d, p, lt, dim=0):
     """One dot per run of the town: red where Walter is never caught."""
-    dark(d); n = ODDS; r = np.random.default_rng(3).permutation(1000) >= n; k = int(1000 * ease(lt / 4))
-    for i in range(k): dot(d, 210 + i % 40 * 38.5, 90 + i // 40 * 33, 11, RED if r[i] else '#4A5362')
-    text(d, 960, 960, f'caught in {n} of 1,000 runs', 60, w=700, a='ma')
+    dark(d); n = ODDS; r = np.random.default_rng(3).permutation(1000) >= n; k = 1000 if dim else int(1000 * ease(lt / 4))
+    for i in range(k): dot(d, 210 + i % 40 * 38.5, 90 + i // 40 * 33, 11, RED if r[i] else mix('#4A5362', BG, dim * .75))
+    text(d, 960, 960, f'he got away in {1000 - n} of 1,000 runs' if dim else f'caught in {n} of 1,000 runs', 60, w=700, a='ma')
 def last(d, p, lt):
     dark(d); [dot(d, 100 + i * 107.5, 80 + j * 102, 9, '#2A313C') for i in range(17) for j in range(10) if (i, j) != (11, 4)]; r = 16 + 3 * math.sin(lt * 4); dot(d, 100 + 11 * 107.5, 80 + 4 * 102, r * 1.6, '#4A1618'); dot(d, 100 + 11 * 107.5, 80 + 4 * 102, r, RED)
 
 # ---------- the film: line, (day from, day to), camera (x, y, zoom), overlay, names to show, which run ----------
-ODDS = odds(); ALL = (960, 540, 1); at = lambda i, z=5: (*HOME[i], z); sh = lambda s, z=4: (*SHOPXY[s], z); CORNER = SHOPXY[CORN]; WN = [(0, 'Walter')]
+OVER |= {price, find}; ODDS = odds(); ALL = (960, 540, 1); at = lambda i, z=5: (*HOME[i], z); sh = lambda s, z=4: (*SHOPXY[s], z); CORNER = SHOPXY[CORN]; WN = [(0, 'Walter')]
 c = lambda day: int((FAKE[day - 1][1:] > 0).sum())     # as on screen: everybody but Walter
 k = lambda day: int(KNOW[day - 1].sum())
 FILM = [
@@ -159,8 +162,8 @@ FILM = [
  (f"Dana is in the other half. The next day she walks into a shop where nobody has heard yet, and spends all {num(FAKE[37][DANA])} at once.", (39.3, 39.66), sh(O['shop'][38][DANA], 5), None, [(DANA, 'Dana')]),
  ("The next two people to hear do exactly the same thing.", (40, 40.99), ALL, None, [(order[2], ''), (order[3], '')]),
  (f"So now two things are spreading. Gold is somebody who knows. Red is somebody carrying. On day forty two, {num(k(42))} people know. And {num(c(42))} are carrying.", (41, 42.99), ALL, None, []),
- ("Now, back to Walter. Every day he prints a little more than the day before. And every day, he picks one of the three shops near his house.", (43, 44.6), at(0, 2.2), None, WN),
- ("This is how he gets caught. Twenty five people work in every shop. One of them is on the till. If that person has heard, they check the numbers. And he is handing them a whole stack.", None, sh(RSHOP, 5), None, []),
+ ("Now, back to Walter. Every day he prints a little more than the day before. And every day, he picks one of the three shops near his house.", (43, 44.35), at(0, 2.2), None, WN),
+ ("This is how he gets caught. Twenty five people work in every shop. One of them is on the till. If that person has heard, they check the numbers. And he is handing them a whole stack.", (44.36, 44.66), sh(RSHOP, 5), None, []),
  ("Day thirty seven, the day after Rosa found out, he walked straight back into her shop. Rosa knew. But Rosa wasn't on the till.", None, sh(RSHOP, 5), till(37, RSHOP, "Rosa's shop"), []),
  ("After that, for twelve days, he doesn't go back there. No reason. Just luck.", (44.6, 45.99), at(0, 2.2), None, WN),
  ("Day forty six. Three people in the shop have heard. None of them is on the till.", None, ALL, till(46, VISIT[45], 'the shop on his corner'), []),
@@ -177,22 +180,22 @@ FILM = [
  ("He tries to spend them the next day. And the day after that. And the day after that. But now everybody is checking.|", (54, 57.99), ALL, None, [(VICTOR, 'Victor')]),
  ("Nina is the last to hear, on day fifty nine. After that, there is nobody left to fool. Victor still has every one of his.", (59.72, 59.99), at(NINA, 4), None, [(NINA, 'Nina')]),
  ("And this is the part I didn't expect. The town didn't break while the fake money was moving. It broke when it stopped.|", (59.99, 60), ALL, None, []),
- ("Almost nine hundred people had found fakes in their own pocket. So I gave them one more rule. If you've been burned, you get scared. For the next month, you spend half as much of your real money.", None, ALL, flag('Spend half.', 'if you found a fake, for 30 days', GOLD), []),
- ("But what you spend is what somebody else gets paid.", (60, 60.99), ALL, None, []),
+ ("Almost nine hundred people had found fakes in their own pocket. So I gave them one more rule. If you've been burned, you get scared. For the next month, you spend half as much of your real money.", (60, 60.99), ALL, say('Burned?  Spend half.', 540, GOLD, 120, 5.5), []),
+ ("But what you spend is what somebody else gets paid.", (61, 61.99), ALL, None, []),
  (f"Before Rosa, this town bought about eighteen hundred baskets of food a day. By day {num(LOW + 1)}, it's down to around {num(round(TOLD[LOW] / 100))} hundred.", None, ALL, chart('Baskets of food sold per day', [(CALM_B, DIM, 'no machine'), (TOLD, GOLD, 'this town')], 1000, 2000, 30, (1000, 1500, 2000), '{:,}'.format), []),
- ("There isn't less food. There isn't less money. Every real dollar this town ever had is still in it. People are just afraid of it.|", None, ALL, flag('$500,000', 'real money in town on day 1, and today'), []),
- (f"It takes until about day {num(round((BACK + 1) / 5) * 5)} for the shops to recover.", (61, 80.99), ALL, None, []),
+ ("There isn't less food. There isn't less money. Every real dollar this town ever had is still in it. People are just afraid of it.|", (62, 62.99), ALL, say('Real money in town: still $500,000', 540, INK, 90, 1.5), []),
+ (f"It takes until about day {num(round((BACK + 1) / 5) * 5)} for the shops to recover.", (63, 80.99), ALL, None, []),
  ("So was Rosa wrong? She could have said nothing. Put the bills back in her purse. Nobody would ever have known.", (END + .99, END + .995), at(ROSA, 6), None, [(ROSA, 'Rosa')]),
- ("So I ran it again. Same people. Same shops. Same Walter. One difference. This time, Rosa stays quiet.|", (END + .99, END + .999), at(ROSA, 6), flag(f'DAY {END}', 'again'), []),
+ ("So I ran it again. Same people. Same shops. Same Walter. One difference. This time, Rosa stays quiet.|", (80.99, END + .99), ALL, say('REWIND', 540, RED, 150, .1), []),
  ("Day fifty. Nothing happens. Day sixty. Nothing happens. The shops are busy. Everybody is getting paid.", (END + 1, 60.99), ALL, None, [], SIL),
  ("Day eighty. Every other person in town is carrying Walter's money.|", (61, 80.99), ALL, None, [], SIL),
  (f"And on day one hundred, that ten dollar basket costs {num(SAVG[-1])}.", None, ALL, chart('Average price of a $10 basket', [(AVG, GOLD, 'Rosa tells'), (SAVG, RED, 'Rosa is quiet')], 0, 40, 30, (0, 10, 20, 30, 40), '${}'.format), []),
  (f"Five hundred dollars of savings used to buy fifty baskets. Now it buys {num(500 / SAVG[-1])}. And not one person ever found out why.|", None, ALL, savings, []),
  (f"In the town where Rosa told the truth, on day one hundred, the basket costs just under ten.", None, ALL, versus, []),
  ("So the truth cost this town a terrible month. The secret would have cost it three quarters of everything it had saved.|", (100, 100.99), ALL, None, []),
- (f"As for Walter, he got away with about {num(LOST // 1000)} thousand dollars of shopping before that till. Every dollar of it was paid by somebody who found out too late.", None, ALL, flag(f'${LOST:,}', 'paid by the town, one pocket at a time', RED), []),
+ (f"As for Walter, he got away with about {num(LOST // 1000)} thousand dollars of shopping before that till. Every dollar of it was paid by somebody who found out too late.", (1, 50.99), ALL, say(f'${LOST:,}, paid by the town', 540, RED, 110, 1.5), []),
  (f"One last thing. I ran this town a thousand times. In about nine out of ten, Walter walks into the wrong shop, and he's caught.", None, ALL, runs, []),
- ("But in the others, the news reaches him first. He turns off the machine. He goes back to baking bread.", None, ALL, runs, []),
+ ("But in the others, the news reaches him first. He turns off the machine. He goes back to baking bread.", None, ALL, lambda d, p, lt: runs(d, p, lt, min(1, .01 + lt)), []),
  ("And nobody ever finds out it was him.||", None, ALL, last, []),
  ("Go and check your wallet.||", None, ALL, last, []),
 ]
@@ -228,10 +231,10 @@ def camera(n, lt):
     b = CAMS[n]; a = CAMS[n - 1] if n else ALL; p = ease(lt / (4 if n == 0 else 2.2)); z = a[2] * (b[2] / a[2]) ** p; return a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, z
 def frame(t):
     im, d = canvas(); n = max(0, sum(t >= s for s in ST[:-1]) - 1); lt = t - ST[n]; p = min(1, max(0, lt / (ST[n + 1] - ST[n]))); f = FILM[n]; R = f[5] if len(f) > 5 else O; tell = R is O
-    if f[3] and f[3] not in (price, find) and n not in (0,): f[3](d, p, lt); return shrink(im)
+    if f[3] and f[3] not in OVER: f[3](d, p, lt); return shrink(im)
     cx, cy, z = camera(n, lt); X = lambda q: (q[0] - cx) * z + 960; Y = lambda q: (q[1] - cy) * z + 540; seen = lambda x, y, m: -m < x < W + m and -m < y < H + m
     x = DAYS[n][0] + (DAYS[n][1] - DAYS[n][0]) * p; day, ph = min(100, int(x)), x % 1
-    if DAYS[n][1] - DAYS[n][0] > 6: ph = .99 if (x % 1) > .5 else ph      # many days in one line: show each evening
+    if abs(DAYS[n][1] - DAYS[n][0]) > 6: ph = .99 if (x % 1) > .5 else ph      # many days in one line: show each evening
     q, paid = people(R, day, ph); hot = np.where(paid, R['fake'][day - 1] > 0, R['fake'][day - 2] > 0 if day > 1 else False) if n >= 4 else np.zeros(N, bool)
     gold = np.where(paid, KNOW[day - 1], KNOW[day - 2]) if tell and day > END else np.zeros(N, bool); gone = tell and x > CAUGHT + .63; hot[0] = not gone
     if gone: q[0] = -999
